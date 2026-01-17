@@ -45,10 +45,8 @@ impl Message {
             .collect()
     }
     pub fn generate(&self, context: &mut Context) -> Result<VecDeque<CwElement>> {
-        dbg!("generate");
         let mut text = String::new();
         for w in &self.words {
-            dbg!("one word");
             let word_text = w.resolve(context)?;
             text.push_str(&word_text);
             text.push(' ');
@@ -56,7 +54,6 @@ impl Message {
         let text = text.trim_end();
         let cwc = CwConverter::new();
         let mut res = cwc.convert_text(text);
-        dbg!(&res);
         res.push_front(CwElement::SetWpm(self.speed));
         Ok(res)
     }
@@ -64,6 +61,8 @@ impl Message {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+
     use super::*;
     use crate::word::{Word, WordContent::Simple};
 
@@ -89,9 +88,10 @@ mod tests {
         );
     }
     #[test]
-    fn msg_iterator() {
+    fn msg_generate() {
         let m = Message::new(20, "CQ CQ").unwrap();
-        let mut context = Context::new();
+        let vars = HashMap::new();
+        let mut context = Context::new(vars);
         let mut t = m.generate(&mut context).unwrap().into_iter();
         assert_eq!(t.next(), Some(CwElement::SetWpm(20)));
         assert_eq!(t.next(), Some(CwElement::Dah));
@@ -102,5 +102,14 @@ mod tests {
         assert_eq!(t.next(), Some(CwElement::InterElementSpace));
         assert_eq!(t.next(), Some(CwElement::Dit));
         assert_eq!(t.next(), Some(CwElement::CharacterSpace));
+    }
+    #[test]
+    fn msg_counter() {
+        let m = Message::new(20, "#CNT").unwrap();
+        let vars = HashMap::new();
+        let mut context = Context::new(vars);
+        let mut t = m.generate(&mut context).unwrap().into_iter();
+        assert_eq!(t.next(), Some(CwElement::SetWpm(20)));
+        assert_eq!(t.next(), Some(CwElement::Dit));
     }
 }

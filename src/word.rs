@@ -49,8 +49,8 @@ impl Word {
     pub fn resolve(&self, context: &mut Context) -> Result<String> {
         match &self.content {
             WordContent::Simple(w) => Ok(w.to_string()),
-            WordContent::Variable(var_name) => context.get_variable(&var_name),
-            WordContent::Counter(counter_name) => context.get_counter_inc(&counter_name),
+            WordContent::Variable(var_name) => context.get_variable(var_name),
+            WordContent::Counter(counter_name) => context.get_counter_inc(counter_name),
         }
     }
 }

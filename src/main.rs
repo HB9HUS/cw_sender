@@ -1,5 +1,6 @@
 use anyhow::Result;
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, Write};
 
@@ -13,6 +14,8 @@ mod word;
 struct Config {
     port: String,
     wpm: u64,
+    variables: HashMap<String, String>,
+    macros: HashMap<String, String>,
 }
 
 fn main() -> Result<()> {
@@ -21,7 +24,7 @@ fn main() -> Result<()> {
 
     println!("Morse Sender Ready (Rust). Enter text or shortcuts (1, 2, 4).");
     let mut ser = serial::Serial::new(&cfg.port)?;
-    let mut context = context::Context::new();
+    let mut context = context::Context::new(cfg.variables);
 
     loop {
         print!("\nTX> ");
@@ -33,23 +36,23 @@ fn main() -> Result<()> {
         if input.is_empty() {
             continue;
         }
-        let m = msg::Message::new(cfg.wpm, input)?;
 
         // Process Macros
-        // let mut final_text = String::new();
-        // for part in input.split_whitespace() {
-        //     if let Some(expanded) = macros.get(part) {
-        //         final_text.push_str(expanded);
-        //     } else {
-        //         final_text.push_str(part);
-        //     }
-        //     final_text.push(' ');
-        // }
+        let mut final_text = String::new();
+        for part in input.split_whitespace() {
+            if let Some(expanded) = cfg.macros.get(part) {
+                final_text.push_str(expanded);
+            } else {
+                final_text.push_str(part);
+            }
+            final_text.push(' ');
+        }
 
-        // println!("Sending: {}", final_text.trim());
+        println!("Sending: {}", final_text.trim());
+
+        let m = msg::Message::new(cfg.wpm, &final_text)?;
 
         let elements = m.generate(&mut context)?;
-        dbg!(&elements);
         for elt in elements {
             ser.handle_element(elt)?;
         }

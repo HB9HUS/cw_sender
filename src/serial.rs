@@ -20,21 +20,24 @@ impl Serial {
         let unit_ms = 1200 / self.wpm;
 
         let delay = match elt {
-            CwElement::Dit => Some(Duration::from_millis(unit_ms)),
-            CwElement::Dah => Some(Duration::from_millis(unit_ms * 3)),
-            CwElement::InterElementSpace => Some(Duration::from_millis(unit_ms)),
-            CwElement::CharacterSpace => Some(Duration::from_millis(unit_ms * 3)),
-            CwElement::WordSpace => Some(Duration::from_millis(unit_ms * 7)),
+            CwElement::Dit => Some((true, Duration::from_millis(unit_ms))),
+            CwElement::Dah => Some((true, Duration::from_millis(unit_ms * 3))),
+            CwElement::InterElementSpace => Some((false, Duration::from_millis(unit_ms))),
+            CwElement::CharacterSpace => Some((false, Duration::from_millis(unit_ms * 3))),
+            CwElement::WordSpace => Some((false, Duration::from_millis(unit_ms * 7))),
             CwElement::SetWpm(wpm) => {
                 self.wpm = wpm;
                 None
             }
         };
 
-        if let Some(wait) = delay {
+        if let Some((true, wait)) = delay {
             self.port.write_data_terminal_ready(true)?;
             thread::sleep(wait);
             self.port.write_data_terminal_ready(false)?;
+        }
+        if let Some((false, wait)) = delay {
+            thread::sleep(wait);
         }
         Ok(())
     }

@@ -11,9 +11,9 @@ struct Counter {
 }
 
 impl Context {
-    pub fn new() -> Self {
+    pub fn new(variables: HashMap<String, String>) -> Self {
         Self {
-            variables: HashMap::new(),
+            variables,
             counters: HashMap::new(),
         }
     }
@@ -24,9 +24,10 @@ impl Context {
             .cloned()
     }
     pub fn get_counter_inc(&mut self, counter_name: &str) -> Result<String> {
+        dbg!("getting counter {counter_name}");
         match self.counters.get(counter_name) {
             Some(c) => {
-                let res = c.current.clone();
+                let res = c.current;
                 self.counters.insert(
                     counter_name.to_string(),
                     Counter {
