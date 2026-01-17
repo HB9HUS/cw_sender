@@ -38,24 +38,19 @@ impl Message {
         Ok(Self { speed, words })
     }
     fn parse_text(msg_text: &str) -> Result<Vec<Word>> {
-        msg_text
-            .split_whitespace()
-            .into_iter()
-            .map(Word::new)
-            .collect()
+        msg_text.split_whitespace().map(Word::new).collect()
     }
     pub fn generate(&self, context: &mut Context) -> Result<VecDeque<CwElement>> {
-        let mut text = String::new();
-        for w in &self.words {
-            let word_text = w.resolve(context)?;
-            text.push_str(&word_text);
-            text.push(' ');
-        }
-        let text = text.trim_end();
-        let cwc = CwConverter::new();
-        let mut res = cwc.convert_text(text);
+        let mut res = VecDeque::new();
         res.push_front(CwElement::SetWpm(self.speed));
-        Ok(res)
+
+        let mut cwc = CwConverter::new();
+        for w in &self.words {
+            let s = w.speed.unwrap_or(self.speed);
+            let word_text = w.resolve(context)?;
+            cwc.add_word(&word_text, s);
+        }
+        Ok(cwc.convert())
     }
 }
 

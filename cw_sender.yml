@@ -3,6 +3,7 @@ port: /dev/ttyUSB1
 variables:
   CALLSIGN: HB9HUS
 macros:
-  1: CQ CQ DE {CALLSIGN} K
-  2: "R 599 #CONTEST"
-  3: QRL?
+  1: "{CALLSIGN}"
+  2: CQ CQ DE {CALLSIGN} K
+  3: "R 599@40  #CONTEST"
+  4: QRL?
