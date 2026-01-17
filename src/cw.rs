@@ -118,20 +118,24 @@ mod tests {
         let mut cwc = CwConverter::new();
         cwc.add_word("CE", 25);
         cwc.add_word("T", 30);
-        let mut res = cwc.convert();
-        assert_eq!(res.pop_front(), Some(CwElement::SetWpm(25)));
-        assert_eq!(res.pop_front(), Some(CwElement::Dah));
-        assert_eq!(res.pop_front(), Some(CwElement::InterElementSpace));
-        assert_eq!(res.pop_front(), Some(CwElement::Dit));
-        assert_eq!(res.pop_front(), Some(CwElement::InterElementSpace));
-        assert_eq!(res.pop_front(), Some(CwElement::Dah));
-        assert_eq!(res.pop_front(), Some(CwElement::InterElementSpace));
-        assert_eq!(res.pop_front(), Some(CwElement::Dit));
-        assert_eq!(res.pop_front(), Some(CwElement::CharacterSpace));
-        assert_eq!(res.pop_front(), Some(CwElement::Dit));
-        assert_eq!(res.pop_front(), Some(CwElement::WordSpace));
-        assert_eq!(res.pop_front(), Some(CwElement::SetWpm(30)));
-        assert_eq!(res.pop_front(), Some(CwElement::Dah));
-        assert_eq!(res.pop_front(), None);
+        let res: Vec<_> = cwc.convert().into(); // Convert Deque to Vec
+        assert_eq!(
+            res,
+            vec![
+                CwElement::SetWpm(25),
+                CwElement::Dah,
+                CwElement::InterElementSpace,
+                CwElement::Dit,
+                CwElement::InterElementSpace,
+                CwElement::Dah,
+                CwElement::InterElementSpace,
+                CwElement::Dit, // ... C
+                CwElement::CharacterSpace,
+                CwElement::Dit, // ... E
+                CwElement::WordSpace,
+                CwElement::SetWpm(30),
+                CwElement::Dah,
+            ]
+        );
     }
 }
