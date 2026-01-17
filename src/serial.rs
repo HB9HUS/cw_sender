@@ -1,5 +1,5 @@
 use crate::cw::CwElement;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serialport::SerialPort;
 use std::{thread, time::Duration};
 
@@ -12,7 +12,8 @@ impl Serial {
     pub fn new(port_path: &str) -> Result<Self> {
         let mut port = serialport::new(port_path, 9_600)
             .timeout(Duration::from_millis(10))
-            .open()?;
+            .open()
+            .context("opening serial devcie")?;
         port.write_data_terminal_ready(false)?;
         Ok(Self { port, wpm: 20 })
     }

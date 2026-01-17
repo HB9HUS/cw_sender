@@ -5,5 +5,5 @@ variables:
 macros:
   1: "{CALLSIGN}"
   2: CQ CQ DE {CALLSIGN} K
-  3: "R 599@40  #CONTEST"
+  3: "R 5NN@40  #CONTEST"
   4: QRL?

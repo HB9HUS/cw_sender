@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::fs::File;
@@ -19,13 +19,14 @@ struct Config {
 }
 
 fn main() -> Result<()> {
-    let f = File::open("cw_sender.yml")?;
+    let f = File::open("cw_sender.yml").context("trying to open config file")?;
     let cfg: Config = serde_yaml::from_reader(f)?;
 
     println!("Morse Sender Ready (Rust). Enter text or shortcuts (1, 2, 4).");
     let mut ser = serial::Serial::new(&cfg.port)?;
     let mut context = context::Context::new(cfg.variables);
 
+    let mut speed = cfg.wpm;
     loop {
         print!("\nTX> ");
         io::stdout().flush()?;
@@ -34,6 +35,12 @@ fn main() -> Result<()> {
         io::stdin().read_line(&mut input)?;
         let input = input.trim();
         if input.is_empty() {
+            continue;
+        }
+
+        // allow to set speed with @SPEED
+        if let Some(new_speed) = input.strip_prefix('@').and_then(|s| s.parse().ok()) {
+            speed = new_speed;
             continue;
         }
 
@@ -50,7 +57,7 @@ fn main() -> Result<()> {
 
         println!("Sending: {}", final_text.trim());
 
-        let m = msg::Message::new(cfg.wpm, &final_text)?;
+        let m = msg::Message::new(speed, &final_text)?;
 
         let elements = m.generate(&mut context)?;
         for elt in elements {
